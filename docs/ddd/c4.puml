@@ -1,0 +1,126 @@
+' C4 model for the oficina system (levels 1 to 3).
+' Grounded on the group's Miro board (6 bounded contexts + domain classification).
+' Uses the C4 stdlib bundled with PlantUML. Stack: NestJS/TypeScript, TypeORM, PostgreSQL.
+
+@startuml C4_1_Contexto
+!include <C4/C4_Context>
+
+title Sistema da Oficina - Nível 1: Contexto
+
+Person(cliente, "Cliente", "Solicita serviços, acompanha a OS e aprova ou rejeita o orçamento.")
+Person(atendente, "Atendente", "Cadastra clientes e veículos e abre Ordens de Serviço.")
+Person(mecanico, "Mecânico", "Registra diagnóstico e seleciona serviços e peças.")
+
+System(oficina, "Sistema da Oficina", "Gere ordens de serviço, clientes, veículos, serviços e estoque de peças.")
+System_Ext(canal, "Canal de Notificação", "App/e-mail por onde o cliente recebe avisos de status.")
+
+Rel(cliente, oficina, "Acompanha a OS e aprova o orçamento", "HTTPS/JSON")
+Rel(atendente, oficina, "Abre e gerencia OS e cadastros", "HTTPS/JSON")
+Rel(mecanico, oficina, "Registra diagnóstico e itens", "HTTPS/JSON")
+Rel(oficina, canal, "Envia avisos de status e conclusão")
+Rel(canal, cliente, "Notifica")
+
+@enduml
+
+
+@startuml C4_2_Containers
+!include <C4/C4_Container>
+
+title Sistema da Oficina - Nível 2: Containers
+
+Person(cliente, "Cliente", "Acompanha a OS e aprova o orçamento.")
+Person(atendente, "Atendente", "Abre e gerencia OS e cadastros.")
+Person(mecanico, "Mecânico", "Registra diagnóstico e itens.")
+System_Ext(canal, "Canal de Notificação", "App/e-mail do cliente.")
+
+System_Boundary(oficina, "Sistema da Oficina") {
+  Container(api, "API Monolítica", "NestJS / TypeScript", "Backend REST em camadas (DDD). Expõe OS, cadastros, serviços e estoque. Autenticação JWT nas rotas administrativas. Documentada em Swagger/OpenAPI.")
+  ContainerDb(db, "Banco de Dados", "PostgreSQL", "Persiste clientes, veículos, serviços, peças/estoque e ordens de serviço.")
+}
+
+Rel(cliente, api, "Consulta o andamento da OS", "HTTPS/JSON")
+Rel(atendente, api, "Opera cadastros e OS", "HTTPS/JSON")
+Rel(mecanico, api, "Registra diagnóstico e itens", "HTTPS/JSON")
+Rel(api, db, "Lê e grava", "SQL")
+Rel(api, canal, "Envia avisos de status")
+
+@enduml
+
+
+@startuml C4_3_Componentes
+!include <C4/C4_Component>
+
+title API Monolítica - Nível 3: Componentes (por bounded context)
+
+Person(cliente, "Cliente", "Acompanha a OS e aprova o orçamento.")
+Person(atendente, "Atendente", "Abre e gerencia OS e cadastros.")
+Person(mecanico, "Mecânico", "Registra diagnóstico e itens.")
+System_Ext(canal, "Canal de Notificação", "App/e-mail do cliente.")
+ContainerDb(db, "Banco de Dados", "PostgreSQL", "Persiste os dados do domínio.")
+
+Container_Boundary(api, "API Monolítica") {
+  Component(auth, "Autenticação", "Domínio genérico / JWT", "Login, controle de acesso e permissões. Protege as rotas administrativas.")
+  Component(os, "Ordem de Serviço", "Domínio principal", "Cria OS, inclui itens, gera orçamento, registra aprovação/rejeição, aplica as transições de status, finaliza e calcula o tempo médio.")
+  Component(clientesVeiculos, "Cliente e Veículo", "Domínio de suporte", "CRUD e consulta de clientes e veículos.")
+  Component(servico, "Serviço", "Domínio de suporte", "Catálogo de serviços e seus tipos/valores.")
+  Component(pecas, "Peças e Insumos", "Domínio de suporte", "CRUD de peças/insumos, estoque, disponibilidade e reserva.")
+  Component(notificacao, "Notificação", "Domínio genérico", "Escuta eventos da OS e avisa o cliente sobre status, aprovação e conclusão.")
+  Component(repos, "Repositórios", "Persistência (TypeORM)", "Implementam as portas do domínio e acessam o banco.")
+}
+
+Rel(cliente, os, "Consulta OS e aprova orçamento", "HTTPS/JSON")
+Rel(atendente, clientesVeiculos, "Mantém clientes e veículos", "HTTPS/JSON")
+Rel(atendente, servico, "Mantém o catálogo de serviços", "HTTPS/JSON")
+Rel(atendente, os, "Abre e acompanha OS", "HTTPS/JSON")
+Rel(mecanico, os, "Registra diagnóstico e itens", "HTTPS/JSON")
+
+Rel(auth, os, "Protege")
+Rel(auth, servico, "Protege")
+Rel(auth, pecas, "Protege")
+
+Rel(clientesVeiculos, os, "Consulta de veículos e clientes")
+Rel(servico, os, "Verifica o tipo de serviço")
+Rel(os, pecas, "Solicita e reserva peça (ao aprovar orçamento)")
+Rel(pecas, os, "Retorna disponibilidade")
+Rel(os, notificacao, "Dispara eventos de atualização")
+Rel(notificacao, canal, "Envia avisos")
+
+Rel(os, repos, "Usa")
+Rel(clientesVeiculos, repos, "Usa")
+Rel(servico, repos, "Usa")
+Rel(pecas, repos, "Usa")
+Rel(repos, db, "Lê e grava", "SQL")
+
+@enduml
+
+
+@startuml C4_3b_OrdemServico_Camadas
+!include <C4/C4_Component>
+
+title Componente Ordem de Serviço - Nível 3: Camadas (monólito em camadas)
+
+Person(atendente, "Atendente", "Abre e acompanha a OS.")
+Person(cliente, "Cliente", "Aprova o orçamento.")
+Component_Ext(pecasExt, "Peças e Insumos", "Outro contexto")
+Component_Ext(servicoExt, "Serviço", "Outro contexto")
+Component_Ext(notifExt, "Notificação", "Outro contexto")
+ContainerDb(db, "Banco de Dados", "PostgreSQL", "Persiste a OS.")
+
+Container_Boundary(os, "Ordem de Serviço") {
+  Component(controller, "ServiceOrderController", "Apresentação / REST", "Recebe as requisições HTTP e delega aos casos de uso.")
+  Component(useCases, "Casos de Uso", "Aplicação", "CreateServiceOrder, AddItems, GenerateQuote, ApproveQuote, TrackServiceOrder, FinishServiceOrder.")
+  Component(dominio, "Agregado ServiceOrder", "Domínio", "ServiceOrder (raiz) + ServiceItem, PartItem (entidades) + Diagnosis, Quote, OrderStatus (VOs). Guarda as invariantes e as transições de status.")
+  Component(repoPort, "ServiceOrderRepository", "Porta (domínio)", "Contrato de persistência da OS, implementado na infraestrutura.")
+}
+
+Rel(atendente, controller, "Abre e acompanha OS", "HTTPS/JSON")
+Rel(cliente, controller, "Aprova orçamento", "HTTPS/JSON")
+Rel(controller, useCases, "Invoca")
+Rel(useCases, dominio, "Opera o agregado")
+Rel(useCases, repoPort, "Carrega e salva a OS")
+Rel(useCases, servicoExt, "Lê serviço por id")
+Rel(useCases, pecasExt, "Reserva/baixa peça")
+Rel(useCases, notifExt, "Publica eventos de status")
+Rel(repoPort, db, "Lê e grava", "SQL")
+
+@enduml
