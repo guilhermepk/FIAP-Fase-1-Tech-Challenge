@@ -152,13 +152,14 @@ Com a aplicação em execução, acesse a documentação interativa da API pelo 
 │   │   ├── event-storming.pdf      # Fluxos de criação/acompanhamento da OS e estoque
 │   │   ├── diagramas.pdf           # Diagramas de domínio, classes e arquitetura
 │   │   └── linguagem-ubiqua.md     # Glossário e termos do domínio
-│   └── security/                   # Relatório de análise de vulnerabilidades
+│   ├── security/                   # Relatório de análise de vulnerabilidades
 │   └── Fase 1 - Tech Challenge.pdf
 ├── src/
-│   ├── presentation/               # Endpoints RESTful e DTOs
-│   ├── application/                # Casos de uso / serviços de aplicação
-│   ├── domain/                     # Entidades, Agregados, Value Objects e regras de negócio
-│   └── infrastructure/             # Banco de dados, repositórios, segurança JWT e configs
+│   ├── vehicles/                       # Agregado
+│   │   ├── presentation/               # Endpoints RESTful e DTOs
+│   │   ├── application/                # Casos de uso / serviços de aplicação
+│   │   ├── domain/                     # Entidades, Agregados, Value Objects e regras de negócio
+│   │   └── infrastructure/             # Banco de dados, repositórios, segurança JWT e configs
 ├── tests/
 │   ├── integration/                # Testes de integração
 │   └── unit/                       # Testes unitários
