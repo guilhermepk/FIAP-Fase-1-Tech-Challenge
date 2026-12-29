@@ -10,7 +10,6 @@ export class AddCustomerRole1798499922250 implements MigrationInterface {
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    // Postgres can't cast the column default to the new enum type: drop it first, restore it at the end.
     await queryRunner.query(
       `ALTER TABLE "users" ALTER COLUMN "role" DROP DEFAULT`,
     );
