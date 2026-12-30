@@ -223,10 +223,11 @@ As rotas exigem login por padrão. Para liberar uma rota sem login, use `@Public
 │   │   ├── event-storming.pdf      # Fluxos de criação/acompanhamento da OS e estoque
 │   │   ├── diagramas.pdf           # Diagramas de domínio, classes e arquitetura
 │   │   └── linguagem-ubiqua.md     # Glossário e termos do domínio
-│   └── security/                   # Relatório de análise de vulnerabilidades
+│   ├── security/                   # Relatório de análise de vulnerabilidades
 │   └── Fase 1 - Tech Challenge.pdf
 ├── .github/workflows/ci.yml        # CI: lint, build, testes com cobertura e Trivy
 ├── src/
+<<<<<<< HEAD
 │   ├── main.ts                     # Bootstrap da API e configuração do Swagger
 │   ├── app.module.ts               # Módulo raiz: registra os módulos de feature
 │   ├── auth/                       # Login JWT, guard global, @Public() e @Roles()
@@ -238,6 +239,16 @@ As rotas exigem login por padrão. Para liberar uma rota sem login, use `@Public
 │   ├── parts/                      #   domain/         entidades e regras de negócio
 │   ├── service-orders/             #   infrastructure/ entidades TypeORM e repositórios
 │   └── users/
+=======
+│   ├── vehicles/                       # Agregado
+│   │   ├── presentation/               # Endpoints RESTful e DTOs
+│   │   ├── application/                # Casos de uso / serviços de aplicação
+│   │   ├── domain/                     # Entidades, Agregados, Value Objects e regras de negócio
+│   │   └── infrastructure/             # Banco de dados, repositórios, segurança JWT e configs
+├── tests/
+│   ├── integration/                # Testes de integração
+│   └── unit/                       # Testes unitários
+>>>>>>> 4cd668ef2e2871c57c4938afdfd0f544aaa7891b
 ├── Dockerfile                      # Build da imagem da aplicação
 ├── docker-compose.yml              # Orquestração do ambiente completo
 └── README.md
