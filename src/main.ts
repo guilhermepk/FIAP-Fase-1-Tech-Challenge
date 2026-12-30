@@ -3,7 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { ACCESS_TOKEN_COOKIE } from './auth/jwt-auth.guard.js';
-import { AllExceptionsFilter } from './common/all-exceptions.filter.js';
+import { AllExceptionsFilter } from './_common/all-exceptions.filter.js';
 
 if (existsSync('.env')) process.loadEnvFile();
 

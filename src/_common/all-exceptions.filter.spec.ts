@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EntityNotFoundError, QueryFailedError } from 'typeorm';
-import { AllExceptionsFilter } from './all-exceptions.filter.js';
+import { AllExceptionsFilter } from '../common/all-exceptions.filter.js';
 
 function respond(error: unknown) {
   const res = { status: vi.fn().mockReturnThis(), json: vi.fn() };
@@ -30,7 +30,7 @@ describe('AllExceptionsFilter', () => {
   let logError: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    logError = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    logError = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => { });
   });
 
   it('keeps the status and message of an HttpException', () => {
