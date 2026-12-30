@@ -1,0 +1,30 @@
+{
+  "type": "module",
+  "name": "fiap-fase-1-tech-challenge",
+  "version": "0.1.0",
+  "description": "> **Tech Challenge — Fase 1** | Pós-Tech FIAP (SOAT — Software Architecture)",
+  "directories": {
+    "doc": "docs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guilhermepk/FIAP-Fase-1-Tech-Challenge.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "homepage": "https://github.com/guilhermepk/FIAP-Fase-1-Tech-Challenge#readme",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage"
+  },
+  "devDependencies": {
+    "@swc/core": "^1.16.32",
+    "@swc/jest": "^0.2.39",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "jest": "^30.5.2",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2"
+  }
+}
