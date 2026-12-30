@@ -27,9 +27,15 @@ describe('instanciar valor monetário', () => {
   });
 
   it('deveria negar pelo número da string ser maior que o integer do JavaScript', () => {
-    const value: string = '90071992547410.91'; // Number.MAX_SAFE_INTEGER / 100 + 1
-    expect(() => Money.create(value)).toThrow(InvalidMoneyError);
-    expect(() => Money.create(value)).toThrow(`Valor em centavos "9007199254741091" maior que o permitido (9007199254740991)`);
+    const rawValue: number = (Number.MAX_SAFE_INTEGER + 1) / 100;
+    const stringValue: string = (rawValue).toString();
+    expect(() => Money.create(stringValue)).toThrow(InvalidMoneyError);
+    expect(() => Money.create(stringValue)).toThrow(`Valor em centavos "${rawValue * 100}" maior que o permitido (${Number.MAX_SAFE_INTEGER})`);
+  });
+
+  it('deveria funcionar como string apesar do IEEE 754', () => {
+    const money: Money = Money.create('1.14');
+    expect(money.toCents()).toBe(114);
   });
 
   // 2. A partir de número
@@ -50,8 +56,13 @@ describe('instanciar valor monetário', () => {
   });
 
   it('deveria negar por ser um número maior que o integer do JavaScript', () => {
-    const value: number = 90071992547410.91; // Number.MAX_SAFE_INTEGER / 100 + 1
+    const value: number = (Number.MAX_SAFE_INTEGER + 1) / 100
     expect(() => Money.create(value)).toThrow(InvalidMoneyError);
-    expect(() => Money.create(value)).toThrow(`Valor em centavos "9007199254741091" maior que o permitido (9007199254740991)`);
+    expect(() => Money.create(value)).toThrow(`Valor em centavos "${value * 100}" maior que o permitido (${Number.MAX_SAFE_INTEGER})`);
+  });
+
+  it('deveria funcionar como número apesar do IEEE 754', () => {
+    const money: Money = Money.create(1.14);
+    expect(money.toCents()).toBe(114);
   });
 });
