@@ -11,6 +11,7 @@ export const databaseOptions = (): DataSourceOptions => ({
   entities: [`${import.meta.dirname}/../**/*.entity.js`],
   migrations: [`${import.meta.dirname}/migrations/*.js`],
   migrationsRun: true,
+  migrationsTransactionMode: 'each',
   synchronize: false,
 });
 
