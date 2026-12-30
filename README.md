@@ -38,14 +38,14 @@ A aplicação é uma API RESTful responsável por gerenciar todo o ciclo de vida
 
 ## 3. Arquitetura Utilizada
 
-A solução foi construída como um **Monólito Modular** estruturado com **Clean Architecture** e **Domain-Driven Design (DDD)**. A arquitetura segue a Regra de Dependência, isolando completamente as regras de negócio (Core Domain) de frameworks, banco de dados e detalhes de entrega (API REST).
+A solução é um **Monólito Modular** em camadas, construído com **NestJS** e modelado com **Domain-Driven Design (DDD)**. Cada módulo de negócio (`customers`, `vehicles`, `services`, `parts`, `service-orders`, `users`) fica em sua própria pasta e é dividido internamente nas mesmas quatro camadas. O que é transversal a todos os módulos fica fora deles: autenticação (`auth`), tratamento de erros (`common`) e banco de dados (`database`).
 
-### Camadas da Clean Architecture
+### Camadas de cada módulo
 
-- **Domain (Enterprise Business Rules):** Contém as Entidades, Agregados, Value Objects, Eventos de Domínio, Enums e interfaces (contratos) de repositórios. Não depende de nenhuma outra camada ou biblioteca externa.
-- **Application (Application Business Rules):** Contém os Casos de Uso (Use Cases), DTOs de entrada/saída, Ports (interfaces para serviços externos) e a orquestração das regras de negócio e transações.
-- **Infrastructure (Frameworks & Drivers):** Implementa os repositórios (ORM/banco de dados), autenticação JWT, serviços externos e configurações do framework.
-- **Presentation / API (Interface Adapters):** Controllers RESTful, validação inicial de entrada, tratamento global de exceções, presenters/mappers e configuração do Swagger/OpenAPI.
+- **Domain:** entidades, agregados, value objects, enums e regras de negócio do módulo.
+- **Application:** casos de uso / services que orquestram as regras de negócio e as transações.
+- **Infrastructure:** entidades do TypeORM, repositórios e integrações externas.
+- **Presentation:** controllers REST, DTOs de entrada/saída e documentação Swagger.
 
 ### Modelagem DDD (Bounded Contexts e Agregados)
 
@@ -60,14 +60,17 @@ A solução foi construída como um **Monólito Modular** estruturado com **Clea
 
 ## 4. Tecnologias Utilizadas
 
-- **Linguagem:** **_!!! A SER ESCOLHIDA !!!_**
-- **Framework Web:** **_!!! A SER ESCOLHIDO !!!_**
-- **Banco de Dados:** `PostgreSQL xx` (versão a ser escolhida, ex: `16`)
-- **Autenticação / Segurança:** `JWT (JSON Web Token)`
-- **Documentação da API:** `Swagger / OpenAPI`
+- **Linguagem:** `TypeScript` (Node.js 24)
+- **Framework Web:** `NestJS 12`
+- **Banco de Dados:** `PostgreSQL 16`
+- **ORM / Migrations:** `TypeORM 1.1`
+- **Autenticação / Segurança:** `JWT (JSON Web Token)` em cookie `HttpOnly`, senhas com `scrypt`, perfis de acesso (`ADMIN` e `CUSTOMER`)
+- **Documentação da API:** `Swagger / OpenAPI` (`@nestjs/swagger`)
 - **Containerização:** `Docker & Docker Compose`
-- **Testes & Cobertura:** **_!!! A SER ESCOLHIDO, DEPENDE DA LINGUAGEM !!!_**`[ex.: JUnit + Mockito + JaCoCo / Jest / Pytest]`
-- **Análise de Vulnerabilidades:** **_!!! A SER ESCOLHIDO !!!_** `[ex.: Trivy / SonarQube / Snyk / OWASP Dependency-Check]`
+- **Testes & Cobertura:** `Vitest` + `Supertest`, cobertura com `istanbul` (mínimo de 80% exigido no CI)
+- **Dados de demonstração:** `Faker.js`
+- **Análise de Vulnerabilidades:** `Trivy 0.77`
+- **CI:** `GitHub Actions` (lint, build, testes com cobertura e Trivy)
 
 ## 5. Decisão e Justificativa do Banco de Dados
 
@@ -89,21 +92,83 @@ Para executar o projeto localmente no seu computador, você precisará de:
 
 ## 7. Instruções para Execução via Docker Compose
 
-1. Clone o repositório:
+### Passo a passo
+
+1. **Clone o repositório:**
 
    ```sh
    git clone https://github.com/guilhermepk/FIAP-Fase-1-Tech-Challenge
    cd FIAP-Fase-1-Tech-Challenge
    ```
 
-2. Suba a aplicação e o banco de dados:
+2. **Crie o arquivo `.env`** a partir do exemplo e preencha o `JWT_SECRET` com um valor aleatório longo (por exemplo, gerado com `openssl rand -hex 32`). Sem ele, o `docker compose up` para com um aviso:
 
    ```sh
-   docker compose up --build
+   cp .env.example .env
    ```
 
-3. A API estará disponível em:
-   `http://localhost:[PORTA]`
+3. **Suba o banco de dados e a API:**
+
+   ```sh
+   docker compose up --build -d --wait
+   ```
+
+   O `--wait` faz o comando só terminar quando a API estiver no ar.
+
+4. **Migrations:** não é preciso rodar nada. Elas são aplicadas automaticamente toda vez que a API sobe, criando ou atualizando as tabelas. Para conferir quais já foram aplicadas (`[X]` = aplicada):
+
+   ```sh
+   docker compose exec api node node_modules/typeorm/cli.js migration:show -d dist/database/data-source.js
+   ```
+
+5. **Popule o banco com os dados de demonstração** (admin, 10 usuários, 10 clientes e seus veículos). Pode ser executado mais de uma vez, sem duplicar nada:
+
+   ```sh
+   docker compose exec api node dist/database/seed.js
+   ```
+
+6. **Acesse a API:**
+   - API: `http://localhost:3000`
+   - Swagger: `http://localhost:3000/swagger`
+   - Login: veja as credenciais na [seção 10](#10-usuários-credenciais-de-demonstração-e-autenticação).
+
+### Comandos úteis
+
+| Comando | O que faz |
+|---|---|
+| `docker compose logs -f api` | Acompanha os logs da API |
+| `docker compose up --build -d --wait` | Recria a imagem depois de alterar o código |
+| `docker compose down` | Para os containers (os dados do banco são mantidos) |
+| `docker compose down -v` | Para os containers e **apaga o banco**. Na próxima subida as migrations rodam do zero; rode o seed de novo |
+
+### Desenvolvimento local (fora do Docker)
+
+Roda só o PostgreSQL no Docker e a API na sua máquina, com reload automático. Se o container da API estiver no ar, pare-o antes (`docker compose stop api`), pois ele usa a mesma porta 3000.
+
+```sh
+npm install
+cp .env.example .env         # preencha o JWT_SECRET
+docker compose up -d db      # apenas o PostgreSQL
+npm run db:seed              # aplica as migrations e cria os dados de demonstração
+npm run start:dev            # API com reload em http://localhost:3000
+```
+
+### Criando uma nova migration
+
+1. Crie ou altere a entidade (`*.entity.ts`).
+2. Com o banco no ar, gere a migration a partir da diferença entre as entidades e o banco:
+
+   ```sh
+   npm run migration:generate -- src/database/migrations/NomeDaMigration
+   ```
+
+3. Revise o arquivo gerado em `src/database/migrations/`.
+4. Aplique: basta subir a API de novo (`npm run start:dev` ou `docker compose up --build -d --wait`).
+5. Para desfazer a última migration aplicada:
+
+   ```sh
+   npm run migration:revert
+   ```
 
 ## 8. Instruções para Execução dos Testes
 
@@ -112,36 +177,42 @@ O projeto possui testes unitários e de integração cobrindo os principais flux
 Execute o comando abaixo para rodar a suíte de testes e gerar o relatório de cobertura:
 
 ```bash
-# Substituir pelo comando da stack escolhida:
-# Ex. Java/Maven: ./mvnw test jacoco:report
-# Ex. Node.js: npm run test:cov
-# Ex. .NET: dotnet test --collect:"XPlat Code Coverage"
-# Ex. pytest
-[COMANDO_DE_TESTES]
+npm install
+npm run test:cov
 ```
 
-- O relatório de análise de vulnerabilidades encontra-se em: `COLOCAR O CAMINHO GERADO [ex.: docs/security/relatorio-vulnerabilidades.pdf ou .md ou .html]`
+- O comando falha se a cobertura ficar abaixo de 80%. O relatório HTML fica em `coverage/index.html`.
+- O mesmo comando roda no CI a cada push e pull request ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)). O relatório de cobertura fica disponível como artefato da execução.
+- O relatório de análise de vulnerabilidades encontra-se em: [`docs/security/README.md`](./docs/security/README.md)
 
 ## 9. Acesso ao Swagger / Documentação da API
 
 Com a aplicação em execução, acesse a documentação interativa da API pelo navegador:
 
-**Swagger UI:** `http://localhost:[PORTA]/swagger`
+**Swagger UI:** `http://localhost:3000/swagger`
 
 ## 10. Usuários, Credenciais de Demonstração e Autenticação
 
 ### Credenciais de Demonstração (Ambiente Local)
 
-- **E-mail / Usuário:** `admin@oficina.com`
-- **Senha:** `SenhaDeDemo123!`
+Criadas pelo seed (passo 5 da seção 7):
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Administrador (`ADMIN`) | `admin@oficina.com` | `SenhaDeAcesso123!` |
+
+O seed também cria 10 usuários fictícios com perfil `CUSTOMER` (gerados com Faker, todos com a mesma senha), 10 clientes com CPF válido e 1 ou 2 veículos para cada cliente.
+
+As rotas exigem login por padrão. Para liberar uma rota sem login, use `@Public()`; para restringir uma rota a um perfil, use `@Roles(Role.ADMIN)`.
 
 ### Como autenticar
 
 1. Acesse o Swagger UI ou utilize um cliente HTTP (Postman, Insomnia, curl).
-2. Faça uma requisição `POST` para o endpoint de login `/auth/login` enviando as credenciais no body como JSON.
+2. Faça uma requisição `POST` para o endpoint de login `/auth/login` enviando as credenciais no body como JSON: `{ "email": "admin@oficina.com", "password": "SenhaDeAcesso123!" }`.
 3. A API retornará um cabeçalho `Set-Cookie` contendo o token JWT em um cookie `HttpOnly`.
 4. Tanto o `navegador` quanto `Postman/Insomnia`, gerenciam cookies automaticamente, portanto, as próximas requisições para os endpoints protegidos já estarão autenticadas.
-5. **Para encerrar a sessão:** faça uma requisição `POST` para `/auth/logout` (que invalida/remove o cookie).
+5. Para conferir o usuário logado e o perfil, faça `GET /auth/me`.
+6. **Para encerrar a sessão:** faça uma requisição `POST` para `/auth/logout` (que remove o cookie).
 
 ## 11. Estrutura dos Principais Diretórios
 
@@ -154,7 +225,21 @@ Com a aplicação em execução, acesse a documentação interativa da API pelo 
 │   │   └── linguagem-ubiqua.md     # Glossário e termos do domínio
 │   ├── security/                   # Relatório de análise de vulnerabilidades
 │   └── Fase 1 - Tech Challenge.pdf
+├── .github/workflows/ci.yml        # CI: lint, build, testes com cobertura e Trivy
 ├── src/
+<<<<<<< HEAD
+│   ├── main.ts                     # Bootstrap da API e configuração do Swagger
+│   ├── app.module.ts               # Módulo raiz: registra os módulos de feature
+│   ├── auth/                       # Login JWT, guard global, @Public() e @Roles()
+│   ├── common/                     # Tratamento global de erros
+│   ├── database/                   # Conexão TypeORM, migrations e seed
+│   ├── customers/                  # Módulos de negócio, cada um com:
+│   ├── vehicles/                   #   presentation/   controllers e DTOs
+│   ├── services/                   #   application/    casos de uso / services
+│   ├── parts/                      #   domain/         entidades e regras de negócio
+│   ├── service-orders/             #   infrastructure/ entidades TypeORM e repositórios
+│   └── users/
+=======
 │   ├── vehicles/                       # Agregado
 │   │   ├── presentation/               # Endpoints RESTful e DTOs
 │   │   ├── application/                # Casos de uso / serviços de aplicação
@@ -163,6 +248,7 @@ Com a aplicação em execução, acesse a documentação interativa da API pelo 
 ├── tests/
 │   ├── integration/                # Testes de integração
 │   └── unit/                       # Testes unitários
+>>>>>>> 4cd668ef2e2871c57c4938afdfd0f544aaa7891b
 ├── Dockerfile                      # Build da imagem da aplicação
 ├── docker-compose.yml              # Orquestração do ambiente completo
 └── README.md

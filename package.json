@@ -1,0 +1,53 @@
+{
+  "name": "oficina-mecanica-api",
+  "version": "0.0.1",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "build": "nest build",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "start:dev": "nest start --watch",
+    "lint": "oxlint --type-aware src/",
+    "test": "vitest run",
+    "test:cov": "vitest run --coverage",
+    "db:seed": "nest build && node dist/database/seed.js",
+    "migration:generate": "nest build && typeorm migration:generate -d dist/database/data-source.js",
+    "migration:revert": "nest build && typeorm migration:revert -d dist/database/data-source.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@nestjs/common": "^12.0.1",
+    "@nestjs/core": "^12.0.1",
+    "@nestjs/jwt": "^12.0.6",
+    "@nestjs/platform-express": "^12.0.1",
+    "@nestjs/swagger": "^12.2.0",
+    "@nestjs/typeorm": "^12.0.4",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "typeorm": "^1.1.4"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.0",
+    "@nestjs/schematics": "^12.0.0",
+    "@nestjs/testing": "^12.0.1",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/supertest": "^7.0.0",
+    "@vitest/coverage-istanbul": "^5.1.2",
+    "oxlint": "^1.58.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "prettier": "^3.4.2",
+    "supertest": "^7.0.0",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.0",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "@scarf/scarf": false
+  }
+}
