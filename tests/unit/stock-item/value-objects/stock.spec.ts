@@ -7,7 +7,7 @@ describe("instanciar valor de estoque", () => {
   it('deveria aceitar', () => {
     const value: number = 11;
     const stock = new Stock(value);
-    expect(stock.get_value()).toBe(value);
+    expect(stock.getValue()).toBe(value);
   });
 
   it('deveria negar por ser NaN', () => {

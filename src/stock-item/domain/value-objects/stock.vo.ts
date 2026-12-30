@@ -15,7 +15,7 @@ export class Stock {
     this.value = value;
   }
 
-  get_value(): number {
+  getValue(): number {
     return this.value;
   }
 
