@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { EntityNotFoundError, QueryFailedError } from 'typeorm';
+import { DomainValidationError } from './domain-validation.error.js';
 
 const PG_UNIQUE_VIOLATION = '23505';
 
@@ -34,6 +35,9 @@ function toErrorResponse(error: unknown): {
     const message =
       typeof body === 'string' ? body : (body as { message?: unknown }).message;
     return { statusCode: error.getStatus(), message: message ?? error.message };
+  }
+  if (error instanceof DomainValidationError) {
+    return { statusCode: 400, message: error.message };
   }
   if (
     error instanceof QueryFailedError &&

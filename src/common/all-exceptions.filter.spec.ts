@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { EntityNotFoundError, QueryFailedError } from 'typeorm';
 import { AllExceptionsFilter } from './all-exceptions.filter.js';
+import { DomainValidationError } from './domain-validation.error.js';
 
 function respond(error: unknown) {
   const res = { status: vi.fn().mockReturnThis(), json: vi.fn() };
@@ -45,6 +46,13 @@ describe('AllExceptionsFilter', () => {
       new BadRequestException(['invalid plate', 'invalid year']),
     );
     expect(body.message).toEqual(['invalid plate', 'invalid year']);
+  });
+
+  it('maps DomainValidationError to 400', () => {
+    expect(respond(new DomainValidationError('Invalid CPF or CNPJ'))).toEqual({
+      status: 400,
+      body: { statusCode: 400, message: 'Invalid CPF or CNPJ' },
+    });
   });
 
   it('maps a unique constraint violation to 409', () => {
