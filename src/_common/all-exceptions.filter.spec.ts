@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EntityNotFoundError, QueryFailedError } from 'typeorm';
-import { AllExceptionsFilter } from '../common/all-exceptions.filter.js';
+import { AllExceptionsFilter } from '../_common/all-exceptions.filter.js';
 
 function respond(error: unknown) {
   const res = { status: vi.fn().mockReturnThis(), json: vi.fn() };

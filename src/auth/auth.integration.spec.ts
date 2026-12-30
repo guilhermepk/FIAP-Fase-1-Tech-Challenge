@@ -4,7 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { AllExceptionsFilter } from '../common/all-exceptions.filter.js';
+import { AllExceptionsFilter } from '../_common/all-exceptions.filter.js';
 import { AuthModule } from './auth.module.js';
 import { Roles } from './jwt-auth.guard.js';
 import { hashPassword, verifyPassword } from './password.js';
