@@ -1,3 +1,3 @@
-import { DomainError } from "../../../_common/errors/domain-error.error";
+import { DomainError } from "../../../_common/domain/errors/domain-error.error";
 
-export class InvalidStockValue extends DomainError { }
+export class InvalidStockValueError extends DomainError { }

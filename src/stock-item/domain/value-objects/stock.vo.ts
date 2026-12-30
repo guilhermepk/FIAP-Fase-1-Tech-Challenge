@@ -1,5 +1,5 @@
 import { stringArrayToString } from "@/_common/utils/string-array-to-string.util";
-import { InvalidStockValue } from "../errors/invalid-stock-value.error";
+import { InvalidStockValueError } from "../errors/invalid-stock-value.error";
 
 export class Stock {
   private value: number;
@@ -32,7 +32,7 @@ export class Stock {
 
     if (invalidityReasons.length > 0) {
       const message: string = `O valor de estoque "${value}" é inválido, pois deve ser ` + stringArrayToString(invalidityReasons);
-      throw new InvalidStockValue(message);
+      throw new InvalidStockValueError(message);
     }
   }
 }
