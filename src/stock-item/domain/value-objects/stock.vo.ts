@@ -1,7 +1,7 @@
 import { stringArrayToString } from "@/_common/utils/string-array-to-string.util";
 import { InvalidStockValueError } from "../errors/invalid-stock-value.error";
 
-export class Stock {
+export class StockAmount {
   private value: number;
 
   /**
@@ -27,6 +27,7 @@ export class Stock {
       invalidityReasons.push('um número finito');
     } else {
       if (!Number.isInteger(value)) invalidityReasons.push('um número inteiro');
+      else if (!Number.isSafeInteger(value)) invalidityReasons.push(`menor que o limite permitido (${Number.MAX_SAFE_INTEGER})`);
       if (value < 0) invalidityReasons.push('maior ou igual a zero');
     }
 
