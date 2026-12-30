@@ -1,6 +1,6 @@
-import { Money } from '../../../../../src/_common/domain/value-objects/money.vo';
-import { describe, expect, it } from "@jest/globals";
-import { InvalidMoneyError } from '../../../../../src/_common/domain/errors/invalid-money.error';
+import { Money } from './money.vo';
+import { describe, expect, it } from "vitest";
+import { InvalidMoneyError } from '../errors/invalid-money.error';
 
 describe('instanciar valor monetário', () => {
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "vitest";
 import { StockAmount } from '../../../../src/stock-item/domain/value-objects/stock.vo';
 import { InvalidStockValueError } from "../../../../src/stock-item/domain/errors/invalid-stock-value.error";
 
