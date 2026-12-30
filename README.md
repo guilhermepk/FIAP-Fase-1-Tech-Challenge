@@ -155,11 +155,12 @@ Com a aplicação em execução, acesse a documentação interativa da API pelo 
 │   ├── security/                   # Relatório de análise de vulnerabilidades
 │   └── Fase 1 - Tech Challenge.pdf
 ├── src/
-│   ├── vehicles/                       # Agregado
-│   │   ├── presentation/               # Endpoints RESTful e DTOs
-│   │   ├── application/                # Casos de uso / serviços de aplicação
-│   │   ├── domain/                     # Entidades, Agregados, Value Objects e regras de negócio
-│   │   └── infrastructure/             # Banco de dados, repositórios, segurança JWT e configs
+│   ├── _common/                     # Kernel compartilhado
+│   ├── vehicles/                    # Agregado
+│   │   ├── presentation/            # Endpoints RESTful e DTOs
+│   │   ├── application/             # Casos de uso / serviços de aplicação
+│   │   ├── domain/                  # Entidades, Agregados, Value Objects e regras de negócio
+│   │   └── infrastructure/          # Banco de dados, repositórios, segurança JWT e configs
 ├── tests/
 │   ├── integration/                # Testes de integração
 │   └── unit/                       # Testes unitários
